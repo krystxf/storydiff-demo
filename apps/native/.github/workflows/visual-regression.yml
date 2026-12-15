@@ -1,0 +1,65 @@
+name: Visual regression
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+  issue_comment:
+    types: [created, edited, deleted]
+
+concurrency:
+  group: vrt-${{ github.event_name }}-${{ github.event.pull_request.number || github.event.issue.number }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read # build head and base commits
+  actions: read # retrieve reports for approval checks
+  pull-requests: write # upsert the sticky comment
+  statuses: write # set the blocking `visual-regression` commit status
+
+jobs:
+  # Screenshots of the PR head and its base, per platform, in parallel.
+  capture:
+    if: github.event_name == 'pull_request'
+    name: capture (${{ matrix.platform }})
+    strategy:
+      matrix:
+        include:
+          - platform: ios
+            runner: macos-latest # iOS simulator
+          - platform: android
+            runner: ubuntu-latest # Android emulator (KVM)
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # needed to capture the base commit
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - uses: ./.github/actions/storybook-vrt-native
+        with:
+          mode: capture
+          platform: ${{ matrix.platform }}
+
+  # One comment and status for all platforms; also re-checks the gate on approval comments.
+  report:
+    needs: capture
+    if: >
+      !cancelled() && (
+        (github.event_name == 'pull_request' && needs.capture.result == 'success') ||
+        (github.event_name == 'issue_comment' && github.event.issue.pull_request &&
+         github.event.comment.user.type != 'Bot' && contains(github.event.comment.body, 'approve changes'))
+      )
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: ./.github/actions/storybook-vrt-native
+        with:
+          mode: report
+          attachment-token: ${{ secrets.VRT_ATTACHMENT_TOKEN }}
