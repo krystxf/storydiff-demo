@@ -63,7 +63,7 @@ jobs:
         with:
           node-version: 24
           cache: pnpm
-      - run: pnpm install --frozen-lockfile
+      - run: pnpm install --frozen-lockfile --filter native # skip the web app's dependencies
       - uses: krystxf/storydiff-rn@v1
         with:
           mode: capture
