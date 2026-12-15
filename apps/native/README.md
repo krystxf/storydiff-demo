@@ -61,7 +61,7 @@ Every pull request gets screenshots of every story on an **iOS simulator** and a
 
 How a run works ([workflow](./.github/workflows/visual-regression.yml)):
 
-1. **capture (ios)** on `macos-latest` and **capture (android)** on `ubuntu-latest` run in parallel. Each job boots its device, starts Metro with Storybook enabled and its on-device UI hidden, then opens the app in Expo Go. It selects each story through the Storybook channel server and takes a screenshot once the screen is stable. It does this for the PR, then checks out the base commit and repeats on the same device.
+1. **capture (ios)** on `macos-15-intel` and **capture (android)** on `ubuntu-latest` run in parallel. Each job boots its device, starts Metro with Storybook enabled and its on-device UI hidden, then opens the app in Expo Go. It selects each story through the Storybook channel server and takes a screenshot once the screen is stable. It does this for the PR, then checks out the base commit and repeats on the same device.
 2. **report** diffs each platform against its own base and uploads the images as PR attachments. It then updates the comment and sets the `visual-regression` commit status. Changed stories block that status until someone approves them. Added and removed stories are informational.
 
 ### Setup

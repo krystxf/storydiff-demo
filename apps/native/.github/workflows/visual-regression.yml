@@ -24,8 +24,10 @@ jobs:
     strategy:
       matrix:
         include:
+          # iOS simulator. Intel, because hosted arm64 macOS runners often go unassigned for
+          # lack of capacity; Expo Go's simulator build is universal (x86_64 + arm64).
           - platform: ios
-            runner: macos-latest # iOS simulator
+            runner: macos-15-intel
           - platform: android
             runner: ubuntu-latest # Android emulator (KVM)
     runs-on: ${{ matrix.runner }}
