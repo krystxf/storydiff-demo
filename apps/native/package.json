@@ -1,5 +1,5 @@
 {
-  "name": "storydiff-rn-demo",
+  "name": "native",
   "version": "1.0.0",
   "main": "expo-router/entry",
   "dependencies": {
@@ -45,9 +45,11 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
+    "build": "expo export --platform ios --platform android",
     "storybook": "cross-env STORYBOOK_ENABLED=true expo start",
     "storybook:ios": "cross-env STORYBOOK_ENABLED=true expo start --ios",
     "storybook:android": "cross-env STORYBOOK_ENABLED=true expo start --android",
+    "build-storybook": "cross-env STORYBOOK_ENABLED=true expo export --platform ios --platform android --output-dir dist-storybook",
     "storybook:generate": "sb-rn-get-stories",
     "lint": "expo lint"
   },
