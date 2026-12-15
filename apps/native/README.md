@@ -57,7 +57,7 @@ Put a `*.stories.tsx` file next to its component anywhere under `src/` (for exam
 
 ## Visual regression
 
-Every pull request gets screenshots of every story on an **iOS simulator** and an **Android emulator**, in light and dark mode. Each platform is compared with the same platform's screenshots of the PR's base commit. The results are posted as a single, updating PR comment with before/after/diff images. This is a React Native port of [storybook-vrt](https://github.com/krystxf/storybook-vrt). It lives in this repo as a local action: [`.github/actions/storybook-vrt-native`](./.github/actions/storybook-vrt-native).
+Every pull request gets screenshots of every story on an **iOS simulator** and an **Android emulator**, in light and dark mode. Each platform is compared with the same platform's screenshots of the PR's base commit. The results are posted as a single, updating PR comment with before/after/diff images. This is a React Native port of [storybook-vrt](https://github.com/krystxf/storybook-vrt). It lives in this repo as a local action: [`.github/actions/storydiff-react-native`](./.github/actions/storydiff-react-native).
 
 How a run works ([workflow](./.github/workflows/visual-regression.yml)):
 

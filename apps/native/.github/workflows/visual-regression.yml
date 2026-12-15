@@ -42,7 +42,7 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - uses: ./.github/actions/storybook-vrt-native
+      - uses: ./.github/actions/storydiff-react-native
         with:
           mode: capture
           platform: ${{ matrix.platform }}
@@ -62,7 +62,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - uses: ./.github/actions/storybook-vrt-native
+      - uses: ./.github/actions/storydiff-react-native
         with:
           mode: report
           attachment-token: ${{ secrets.VRT_ATTACHMENT_TOKEN }}
