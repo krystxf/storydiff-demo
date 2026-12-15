@@ -1,0 +1,3 @@
+# Local xcodebuild output. DerivedData/, .swiftpm/ and xcuserdata/ are ignored at the repo root.
+build/
+*.xcresult
