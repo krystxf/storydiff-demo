@@ -1,10 +1,10 @@
-# storydiff example
+# storydiff demo
 
-An example of [storydiff](https://github.com/krystxf/storydiff), with before/after/diff
+A demo of [storydiff](https://github.com/krystxf/storydiff), with before/after/diff
 images posted in a single, updating pull request comment.
 
-See [demo PR #21](https://github.com/krystxf/storydiff-example/pull/21) for the attachment-based report.
-For React Native (iOS and Android), see [storydiff-react-native-example](https://github.com/krystxf/storydiff-react-native-example).
+See [demo PR #21](https://github.com/krystxf/storydiff-demo/pull/21) for the attachment-based report.
+For React Native (iOS and Android), see [storydiff-rn-demo](https://github.com/krystxf/storydiff-rn-demo).
 
 ## How it works
 
