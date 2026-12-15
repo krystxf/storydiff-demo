@@ -10,15 +10,15 @@ Expo ships breaking changes every SDK release. APIs you remember are likely rena
 
 ## Commands
 
-Use `bunx` instead of `npx` if the project uses bun (`bun.lock` present).
+This app is the `native` package of a pnpm workspace (see the repository root). Install with `pnpm install` at the root; run these from `apps/native`:
 
 ```bash
-npx expo install <package>  # ALWAYS use instead of npm/yarn/pnpm/bun add — resolves SDK-compatible versions
-npx expo start              # start the dev server
-npx expo lint               # lint
-npx tsc --noEmit            # typecheck
-npx expo-doctor             # diagnose dependency and config issues
-npx expo install --fix      # fix incompatible package versions
+pnpm expo install <package>  # ALWAYS use instead of pnpm add — resolves SDK-compatible versions
+pnpm expo start              # start the dev server
+pnpm lint                    # lint (expo lint)
+pnpm typecheck               # typecheck (generates expo-env.d.ts, then tsc --noEmit)
+pnpm dlx expo-doctor         # diagnose dependency and config issues
+pnpm expo install --fix      # fix incompatible package versions
 ```
 
 Run lint and typecheck before declaring any task done.
@@ -33,18 +33,18 @@ Run lint and typecheck before declaring any task done.
 
 On-device Storybook for React Native (v11) is configured in `.rnstorybook/`.
 
-- `npm run storybook` starts Metro with `STORYBOOK_ENABLED=true`. `withStorybook` in `metro.config.js` then swaps the app entry for `.rnstorybook/index.ts`. Without the variable, Storybook is not in the bundle at all.
+- `pnpm storybook` starts Metro with `STORYBOOK_ENABLED=true`. `withStorybook` in `metro.config.js` then swaps the app entry for `.rnstorybook/index.ts`. Without the variable, Storybook is not in the bundle at all.
 - Put a `*.stories.tsx` file (CSF, types from `@storybook/react-native`) next to its component under `src/`. Never put one under `src/app/`, because every file there becomes a route.
-- `.rnstorybook/storybook.requires.ts` is generated. Never edit it by hand: run `npm run storybook:generate` after changing `main.ts`.
+- `.rnstorybook/storybook.requires.ts` is generated. Never edit it by hand: run `pnpm storybook:generate` after changing `main.ts`.
 - Storybook docs: https://storybookjs.github.io/react-native/docs/intro/
 
 ## Building with EAS
 
-Use EAS to build, sign, and submit the app in the cloud (`eas build`, `eas submit`) and to ship over-the-air updates (`eas update`) — no local Xcode or Android Studio required. Run EAS CLI as `bunx eas-cli <command>` in Bun projects, or `npx eas-cli@latest <command>` otherwise; substitute that for bare `eas` in docs examples.
+Use EAS to build, sign, and submit the app in the cloud (`eas build`, `eas submit`) and to ship over-the-air updates (`eas update`) — no local Xcode or Android Studio required. Run EAS CLI from `apps/native` as `pnpm dlx eas-cli@latest <command>`; substitute that for bare `eas` in docs examples.
 Docs: https://docs.expo.dev/eas/index.md
 
 ## Rules
 
 - If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
-- Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `npx expo run:ios|android` locally, or `eas build --profile development`.
+- Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `pnpm expo run:ios|android` locally, or `eas build --profile development`.
 - Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md
