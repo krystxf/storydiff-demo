@@ -1,4 +1,4 @@
-# storydiff-react-native-example
+# storydiff-rn-demo
 
 An [Expo](https://expo.dev) starter (SDK 58, Expo Router) with on-device [Storybook for React Native](https://storybookjs.github.io/react-native/docs/intro/) v11.
 

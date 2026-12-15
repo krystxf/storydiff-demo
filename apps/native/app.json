@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "storydiff-react-native-example",
-    "slug": "storydiff-react-native-example",
+    "name": "storydiff-rn-demo",
+    "slug": "storydiff-rn-demo",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
