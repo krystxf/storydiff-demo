@@ -1,6 +1,8 @@
-# Welcome to your Expo app 👋
+# storybook-vrt-native
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+An [Expo](https://expo.dev) starter (SDK 58, Expo Router) with on-device [Storybook for React Native](https://storybookjs.github.io/react-native/docs/intro/) v11.
+
+The project was created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
 
 ## Get started
 
@@ -24,6 +26,34 @@ In the output, you'll find options to open the app in a
 - [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
 
 You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+
+## Storybook
+
+Storybook runs inside the app on a device, simulator or Expo Go. Start Metro in Storybook mode:
+
+```bash
+npm run storybook          # then press i / a to open iOS / Android
+npm run storybook:ios      # open the iOS simulator straight away
+npm run storybook:android  # open the Android emulator straight away
+```
+
+These scripts set `STORYBOOK_ENABLED=true`. Then `withStorybook` in [`metro.config.js`](./metro.config.js):
+
+- regenerates `.rnstorybook/storybook.requires.ts` from the `stories` glob in `.rnstorybook/main.ts`
+- replaces the app entry (`expo-router/entry`) with [`.rnstorybook/index.ts`](./.rnstorybook/index.ts), so the app opens straight into Storybook
+
+Without the variable, the Metro config stays as it is and the app bundle contains no Storybook code. Run `npm start` to get the normal app back.
+
+### Writing stories
+
+Put a `*.stories.tsx` file next to its component anywhere under `src/` (for example [`src/components/themed-text.stories.tsx`](./src/components/themed-text.stories.tsx)). Don't put story files in `src/app/`, because Expo Router treats every file there as a route.
+
+| File | Purpose |
+| --- | --- |
+| `.rnstorybook/main.ts` | Story globs and Storybook features |
+| `.rnstorybook/preview.tsx` | Global decorators and parameters. Stories render on the themed app background |
+| `.rnstorybook/index.ts` | Storybook entry point. Wrap the UI with app providers here |
+| `.rnstorybook/storybook.requires.ts` | Generated, do not edit. Rebuild it with `npm run storybook:generate` |
 
 ## Get a fresh project
 
