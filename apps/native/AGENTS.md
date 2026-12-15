@@ -29,6 +29,15 @@ Run lint and typecheck before declaring any task done.
 - Import `Link`, `router`, and `useLocalSearchParams` from `expo-router`.
 - Docs: https://docs.expo.dev/router/introduction.md
 
+## Storybook
+
+On-device Storybook for React Native (v11) is configured in `.rnstorybook/`.
+
+- `npm run storybook` starts Metro with `STORYBOOK_ENABLED=true`. `withStorybook` in `metro.config.js` then swaps the app entry for `.rnstorybook/index.ts`. Without the variable, Storybook is not in the bundle at all.
+- Put a `*.stories.tsx` file (CSF, types from `@storybook/react-native`) next to its component under `src/`. Never put one under `src/app/`, because every file there becomes a route.
+- `.rnstorybook/storybook.requires.ts` is generated. Never edit it by hand: run `npm run storybook:generate` after changing `main.ts`.
+- Storybook docs: https://storybookjs.github.io/react-native/docs/intro/
+
 ## Building with EAS
 
 Use EAS to build, sign, and submit the app in the cloud (`eas build`, `eas submit`) and to ship over-the-air updates (`eas update`) — no local Xcode or Android Studio required. Run EAS CLI as `bunx eas-cli <command>` in Bun projects, or `npx eas-cli@latest <command>` otherwise; substitute that for bare `eas` in docs examples.
