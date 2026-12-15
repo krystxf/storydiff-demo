@@ -51,7 +51,8 @@
     "storybook:android": "cross-env STORYBOOK_ENABLED=true expo start --android",
     "build-storybook": "cross-env STORYBOOK_ENABLED=true expo export --platform ios --platform android --output-dir dist-storybook",
     "storybook:generate": "sb-rn-get-stories",
-    "lint": "expo lint"
+    "lint": "expo lint",
+    "typecheck": "expo customize tsconfig.json && tsc --noEmit"
   },
   "private": true
 }
