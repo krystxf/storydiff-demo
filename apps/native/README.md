@@ -55,6 +55,37 @@ Put a `*.stories.tsx` file next to its component anywhere under `src/` (for exam
 | `.rnstorybook/index.ts` | Storybook entry point. Wrap the UI with app providers here |
 | `.rnstorybook/storybook.requires.ts` | Generated, do not edit. Rebuild it with `npm run storybook:generate` |
 
+## Visual regression
+
+Every pull request gets screenshots of every story on an **iOS simulator** and an **Android emulator**, in light and dark mode. Each platform is compared with the same platform's screenshots of the PR's base commit. The results are posted as a single, updating PR comment with before/after/diff images. This is a React Native port of [storybook-vrt](https://github.com/krystxf/storybook-vrt). It lives in this repo as a local action: [`.github/actions/storybook-vrt-native`](./.github/actions/storybook-vrt-native).
+
+How a run works ([workflow](./.github/workflows/visual-regression.yml)):
+
+1. **capture (ios)** on `macos-latest` and **capture (android)** on `ubuntu-latest` run in parallel. Each job boots its device, starts Metro with Storybook enabled and its on-device UI hidden, then opens the app in Expo Go. It selects each story through the Storybook channel server and takes a screenshot once the screen is stable. It does this for the PR, then checks out the base commit and repeats on the same device.
+2. **report** diffs each platform against its own base and uploads the images as PR attachments. It then updates the comment and sets the `visual-regression` commit status. Changed stories block that status until someone approves them. Added and removed stories are informational.
+
+### Setup
+
+1. Create the repository Actions secret `VRT_ATTACHMENT_TOKEN`. It must be a user PAT or OAuth token with push access, because the Actions `GITHUB_TOKEN` cannot upload attachments.
+2. Keep the workflow on the default branch, because GitHub runs approval-comment events from there.
+3. Optionally, require the `visual-regression` status in branch protection.
+
+### Approving changes
+
+Repository owners, members and collaborators can comment:
+
+```text
+approve changes Components/HintRow
+```
+
+That approves every story of a component. To approve a single story, use:
+
+```text
+approve changes Components/HintRow › Default
+```
+
+An approval covers both platforms and both themes. Deleting the comment, or editing the approval out of it, revokes the approval.
+
 ## Get a fresh project
 
 When you're ready, run:
