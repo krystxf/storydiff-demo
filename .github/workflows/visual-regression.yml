@@ -36,5 +36,11 @@ jobs:
       - uses: krystxf/storybook-vrt@v2.2.0
         with:
           attachment-token: ${{ secrets.VRT_ATTACHMENT_TOKEN }}
-          build-command: pnpm build-storybook
+          # Builds apps/web's Storybook. A base commit from before the monorepo (flat layout) is
+          # installed and built the old way into the same folder, so the first monorepo PR still
+          # compares against it.
+          build-command: >-
+            if [ -f turbo.json ]; then pnpm turbo run build-storybook --filter=web;
+            else pnpm install --frozen-lockfile && pnpm build-storybook --output-dir apps/web/storybook-static; fi
+          static-dir: apps/web/storybook-static
           ignore-story-names: "All Variants"
