@@ -1,9 +1,10 @@
-# Storybook visual regression example
+# storydiff demo
 
-An example of [storybook-vrt](https://github.com/krystxf/storybook-vrt), with before/after/diff
+A demo of [storydiff](https://github.com/krystxf/storydiff), with before/after/diff
 images posted in a single, updating pull request comment.
 
-See [demo PR #21](https://github.com/krystxf/storybook-vrt-example/pull/21) for the attachment-based report.
+See [demo PR #21](https://github.com/krystxf/storydiff-demo/pull/21) for the attachment-based report.
+For React Native (iOS and Android), see [storydiff-rn-demo](https://github.com/krystxf/storydiff-rn-demo).
 
 ## How it works
 
@@ -18,7 +19,7 @@ comments can update the report without taking screenshots again.
 
 ## Workflow setup
 
-The [workflow](.github/workflows/visual-regression.yml) uses `krystxf/storybook-vrt@v2.2.0`.
+The [workflow](.github/workflows/visual-regression.yml) uses `krystxf/storydiff@v2.3.0`.
 
 1. Create the repository Actions secret `VRT_ATTACHMENT_TOKEN` using a user PAT or OAuth token
    with push access. GitHub App installation tokens, including Actions `GITHUB_TOKEN`, cannot
