@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "storybook-vrt-native",
-    "slug": "storybook-vrt-native",
+    "name": "storydiff-react-native-example",
+    "slug": "storydiff-react-native-example",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
