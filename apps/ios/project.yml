@@ -1,5 +1,5 @@
 # Generates StorydiffDemo.xcodeproj. The generated project is committed (CI has no XcodeGen);
-# regenerate it after editing this file:  cd Demo && xcodegen
+# regenerate it after editing this file:  cd apps/ios && xcodegen
 # Sources are synced folders, so adding or removing a Swift file needs no regeneration.
 name: StorydiffDemo
 
@@ -13,8 +13,10 @@ options:
   createIntermediateGroups: true
 
 packages:
+  # The library and the GitHub Action ship together from krystxf/storydiff (ios/).
   Storydiff:
-    path: ..
+    url: https://github.com/krystxf/storydiff
+    from: "2.5.0"
 
 settings:
   base:

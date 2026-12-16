@@ -7,5 +7,6 @@ node_modules/
 # storydiff working folders
 /.storydiff/
 /.storydiff-rn/
+/.storydiff-ios/
 
 .DS_Store

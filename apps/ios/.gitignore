@@ -1,3 +1,6 @@
-# Local xcodebuild output. DerivedData/, .swiftpm/ and xcuserdata/ are ignored at the repo root.
+xcuserdata/
+DerivedData/
 build/
-*.xcresult
+# Not pinned: the demo follows the newest 2.x of the Storydiff package, like the workflow's
+# krystxf/storydiff/ios@v2.
+Package.resolved

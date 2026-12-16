@@ -23,7 +23,6 @@
 /* Begin PBXFileReference section */
 		016474D69CD2F2D00B67E2FD /* StorydiffDemoTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = StorydiffDemoTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		8FAD7C96A74233935D9565FA /* StorydiffDemo.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = StorydiffDemo.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		C2F11FE2296469A87B7CBFCC /* storydiff-ios */ = {isa = PBXFileReference; lastKnownFileType = folder; name = "storydiff-ios"; path = ..; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -71,19 +70,10 @@
 		42052B256CB7C64685996298 = {
 			isa = PBXGroup;
 			children = (
-				9DF01401A69864413BA98A7A /* Packages */,
 				F03116F57DD8292F95D8457A /* StorydiffDemo */,
 				E8195209FC747C69C37C76B2 /* StorydiffDemoTests */,
 				037D9FF94AFBD80BD4F9EB26 /* Products */,
 			);
-			sourceTree = "<group>";
-		};
-		9DF01401A69864413BA98A7A /* Packages */ = {
-			isa = PBXGroup;
-			children = (
-				C2F11FE2296469A87B7CBFCC /* storydiff-ios */,
-			);
-			name = Packages;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -163,7 +153,7 @@
 			mainGroup = 42052B256CB7C64685996298;
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
-				B4351311F65CA2EC4C5DDDA9 /* XCLocalSwiftPackageReference ".." */,
+				3919C8E5CFCCB2E1EEBA9643 /* XCRemoteSwiftPackageReference "storydiff" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 037D9FF94AFBD80BD4F9EB26 /* Products */;
@@ -460,16 +450,21 @@
 		};
 /* End XCConfigurationList section */
 
-/* Begin XCLocalSwiftPackageReference section */
-		B4351311F65CA2EC4C5DDDA9 /* XCLocalSwiftPackageReference ".." */ = {
-			isa = XCLocalSwiftPackageReference;
-			relativePath = ..;
+/* Begin XCRemoteSwiftPackageReference section */
+		3919C8E5CFCCB2E1EEBA9643 /* XCRemoteSwiftPackageReference "storydiff" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/krystxf/storydiff";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 2.5.0;
+			};
 		};
-/* End XCLocalSwiftPackageReference section */
+/* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
 		C8C9C6AF0725978DDC082AE7 /* Storydiff */ = {
 			isa = XCSwiftPackageProductDependency;
+			package = 3919C8E5CFCCB2E1EEBA9643 /* XCRemoteSwiftPackageReference "storydiff" */;
 			productName = Storydiff;
 		};
 /* End XCSwiftPackageProductDependency section */
