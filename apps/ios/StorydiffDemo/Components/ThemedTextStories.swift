@@ -18,6 +18,11 @@ final class ThemedTextStories: StoryCollection {
             Story("Link primary") { ThemedText("Primary link", type: .linkPrimary) },
             Story("Code") { ThemedText("npx expo start", type: .code) },
             Story("Secondary") { ThemedText(sentence, themeColor: .textSecondary) },
+            Story("Paragraph") {
+                ThemedText(
+                    "Visual regression tests catch unintended UI changes by comparing screenshots of every story before and after a change, in light and dark mode."
+                )
+            },
         ]
     }
 }
