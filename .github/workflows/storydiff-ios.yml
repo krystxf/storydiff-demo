@@ -1,0 +1,105 @@
+name: Storydiff (iOS)
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+  issue_comment:
+    types: [created, edited, deleted]
+
+concurrency:
+  group: storydiff-ios-${{ github.event_name }}-${{ github.event.pull_request.number || github.event.issue.number }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read # check out the PR and its base commit
+  actions: read # read reports back for approval checks
+  pull-requests: read # list the PR's changed files
+  statuses: write # set the blocking `storydiff-ios` commit status
+
+jobs:
+  # Runs Storydiff only when the PR touches the SwiftUI app.
+  changes:
+    if: >
+      github.event_name == 'pull_request' ||
+      (github.event.issue.pull_request && github.event.comment.user.type != 'Bot' &&
+       contains(github.event.comment.body, 'approve changes'))
+    runs-on: ubuntu-latest
+    outputs:
+      ios: ${{ steps.files.outputs.ios }}
+    steps:
+      - id: files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number || github.event.issue.number }}
+        run: |
+          files="$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR/files" --jq '.[].filename')"
+          if grep -qE '^(apps/ios/|\.github/workflows/storydiff-ios\.yml$)' <<<"$files"; then
+            echo "ios=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ios=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  # Screenshots of the PR and its base, on one simulator.
+  capture:
+    name: ios capture
+    needs: changes
+    if: github.event_name == 'pull_request' && needs.changes.outputs.ios == 'true'
+    # Newest GA arm64 image: macOS 27 with Xcode 27.0, 27.1 (default) and 27.2.
+    # https://github.com/actions/runner-images/blob/main/images/macos/xcode-27-arm64-Readme.md
+    runs-on: xcode-27
+    timeout-minutes: 60
+    env:
+      # Xcode 27.2 is the newest on the image and comes with the iOS 27.2 simulators.
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # needed to capture the base commit
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: krystxf/storydiff/ios@v2
+        with:
+          mode: capture
+          working-directory: apps/ios
+          project: StorydiffDemo.xcodeproj
+          scheme: StorydiffDemo
+          test: StorydiffDemoTests/StorydiffTests
+          device: iPhone 17
+
+  # The comment and status. Approval comments only re-run this job.
+  report:
+    name: ios report
+    needs: [changes, capture]
+    if: >
+      !cancelled() && needs.changes.outputs.ios == 'true' && (
+        github.event_name == 'issue_comment' || needs.capture.result == 'success'
+      )
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: write # upsert the sticky comment
+      statuses: write
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: krystxf/storydiff/ios@v2
+        with:
+          mode: report
+          attachment-token: ${{ secrets.STORYDIFF_ATTACHMENT_TOKEN }}
+
+  # The SwiftUI app is unchanged: pass the status so a required `storydiff-ios` check doesn't wait forever.
+  unchanged:
+    name: ios unchanged
+    needs: changes
+    if: needs.changes.outputs.ios == 'false' && github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+        run: >
+          gh api "repos/$GITHUB_REPOSITORY/statuses/$SHA"
+          -f state=success -f context=storydiff-ios -f description="No changes in apps/ios"
