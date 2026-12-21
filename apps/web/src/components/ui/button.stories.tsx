@@ -92,3 +92,7 @@ export const Sizes: Story = {
     </div>
   ),
 };
+
+export const Disabled: Story = {
+  args: { children: "Disabled", disabled: true },
+};
