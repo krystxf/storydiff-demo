@@ -93,6 +93,6 @@ export const Sizes: Story = {
   ),
 };
 
-export const Disabled: Story = {
-  args: { children: "Disabled", disabled: true },
+export const LargeDestructive: Story = {
+  args: { children: "Delete project", variant: "destructive", size: "lg" },
 };
