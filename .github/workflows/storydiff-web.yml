@@ -59,7 +59,7 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - uses: krystxf/storydiff@v2.4.0
+      - uses: krystxf/storydiff@chore/pnpm-actions
         with:
           attachment-token: ${{ secrets.STORYDIFF_ATTACHMENT_TOKEN }}
           # Builds apps/web's Storybook. A base commit from before the monorepo (flat layout) is
