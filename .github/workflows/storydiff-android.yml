@@ -58,7 +58,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - uses: krystxf/storydiff/android@v2
+      - uses: krystxf/storydiff/actions/android@chore/lint-hooks
         with:
           mode: capture
           working-directory: apps/android
@@ -83,7 +83,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - uses: krystxf/storydiff/android@v2
+      - uses: krystxf/storydiff/actions/android@chore/lint-hooks
         with:
           mode: report
           attachment-token: ${{ secrets.STORYDIFF_ATTACHMENT_TOKEN }}
