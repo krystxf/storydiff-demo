@@ -58,7 +58,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - uses: krystxf/storydiff/ios@v2
+      - uses: krystxf/storydiff/ios@refactor/native-ts
         with:
           mode: capture
           working-directory: apps/ios
@@ -85,7 +85,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - uses: krystxf/storydiff/ios@v2
+      - uses: krystxf/storydiff/ios@refactor/native-ts
         with:
           mode: report
           attachment-token: ${{ secrets.STORYDIFF_ATTACHMENT_TOKEN }}
