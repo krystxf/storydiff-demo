@@ -59,7 +59,7 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - uses: krystxf/storydiff@refactor/js-to-ts # temporary, verifying storydiff#34; unreleased: the HTML report viewer, for testing only
+      - uses: krystxf/storydiff@main # unreleased: the HTML report viewer, for testing only
         with:
           attachment-token: ${{ secrets.STORYDIFF_ATTACHMENT_TOKEN }}
           # Builds apps/web's Storybook. A base commit from before the monorepo (flat layout) is
