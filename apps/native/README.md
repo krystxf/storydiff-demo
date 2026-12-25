@@ -57,7 +57,7 @@ Put a `*.stories.tsx` file next to its component anywhere under `src/` (for exam
 
 ## Visual regression
 
-Pull requests that touch this app get screenshots of every story on an **iOS simulator** and an **Android emulator**, in light and dark mode, from [storydiff-rn](https://github.com/krystxf/storydiff-rn). Each platform is compared with its own screenshots of the PR's base commit, in one updating PR comment with before/after/diff images. Changed stories block the `storydiff-rn` status until someone approves them. See the [workflow](../../.github/workflows/storydiff-native.yml) and the [repository README](../../README.md#approving-changes).
+Pull requests that touch this app get screenshots of every story on an **iOS simulator** and an **Android emulator**, in light and dark mode, from [krystxf/storydiff/react-native](https://github.com/krystxf/storydiff/tree/main/react-native). Each platform is compared with its own screenshots of the PR's base commit, in one updating PR comment with before/after/diff images. Changed stories block the `storydiff-rn` status until someone approves them. See the [workflow](../../.github/workflows/storydiff-native.yml) and the [repository README](../../README.md#approving-changes).
 
 ## Get a fresh project
 

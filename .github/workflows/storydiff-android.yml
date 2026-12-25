@@ -1,0 +1,103 @@
+name: Storydiff (Android)
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+  issue_comment:
+    types: [created, edited, deleted]
+
+concurrency:
+  group: storydiff-android-${{ github.event_name }}-${{ github.event.pull_request.number || github.event.issue.number }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read # check out the PR and its base commit
+  actions: read # read reports back for approval checks
+  pull-requests: read # list the PR's changed files
+  statuses: write # set the blocking `storydiff-android` commit status
+
+jobs:
+  # Runs Storydiff only when the PR touches the Compose app.
+  changes:
+    if: >
+      github.event_name == 'pull_request' ||
+      (github.event.issue.pull_request && github.event.comment.user.type != 'Bot' &&
+       contains(github.event.comment.body, 'approve changes'))
+    runs-on: ubuntu-latest
+    outputs:
+      android: ${{ steps.files.outputs.android }}
+    steps:
+      - id: files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number || github.event.issue.number }}
+        run: |
+          files="$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR/files" --jq '.[].filename')"
+          if grep -qE '^(apps/android/|\.github/workflows/storydiff-android\.yml$)' <<<"$files"; then
+            echo "android=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "android=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  # Screenshots of the PR and its base, on one emulator.
+  capture:
+    name: android capture
+    needs: changes
+    if: github.event_name == 'pull_request' && needs.changes.outputs.android == 'true'
+    runs-on: ubuntu-latest # has KVM, the Android SDK and a JDK
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # needed to capture the base commit
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: krystxf/storydiff/android@v2
+        with:
+          mode: capture
+          working-directory: apps/android
+          module: app
+          test: dev.storydiff.demo.StorydiffTest
+
+  # The comment and status. Approval comments only re-run this job.
+  report:
+    name: android report
+    needs: [changes, capture]
+    if: >
+      !cancelled() && needs.changes.outputs.android == 'true' && (
+        github.event_name == 'issue_comment' || needs.capture.result == 'success'
+      )
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: write # upsert the sticky comment
+      statuses: write
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: krystxf/storydiff/android@v2
+        with:
+          mode: report
+          attachment-token: ${{ secrets.STORYDIFF_ATTACHMENT_TOKEN }}
+
+  # The Compose app is unchanged: pass the status so a required `storydiff-android` check doesn't wait forever.
+  unchanged:
+    name: android unchanged
+    needs: changes
+    if: needs.changes.outputs.android == 'false' && github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+        run: >
+          gh api "repos/$GITHUB_REPOSITORY/statuses/$SHA"
+          -f state=success -f context=storydiff-android -f description="No changes in apps/android"
