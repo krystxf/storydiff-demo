@@ -7,7 +7,15 @@ on:
     types: [created, edited, deleted]
 
 concurrency:
-  group: storydiff-web-${{ github.event_name }}-${{ github.event.pull_request.number || github.event.issue.number }}
+  # Commits and the reviews of people who belong to the repository wait for each other. Any other
+  # comment gets a group of its own, so it cannot replace a waiting review.
+  group: >-
+    storydiff-web-${{ (github.event_name == 'pull_request' ||
+    (github.event.comment.user.type != 'Bot' &&
+    contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.comment.author_association) &&
+    (contains(github.event.comment.body, 'storydiff-review:') ||
+    contains(github.event.changes.body.from, 'storydiff-review:')))) &&
+    (github.event.pull_request.number || github.event.issue.number) || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
@@ -22,7 +30,8 @@ jobs:
     if: >
       github.event_name == 'pull_request' ||
       (github.event.issue.pull_request && github.event.comment.user.type != 'Bot' &&
-       contains(github.event.comment.body, 'approve changes'))
+       (contains(github.event.comment.body, 'storydiff-review:') ||
+        contains(github.event.changes.body.from, 'storydiff-review:')))
     runs-on: ubuntu-latest
     outputs:
       web: ${{ steps.files.outputs.web }}
@@ -57,9 +66,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-          cache: pnpm
+          # Only where the packages are installed: a review has none to cache, which would fail its run.
+          cache: ${{ github.event_name == 'pull_request' && 'pnpm' || '' }}
       - run: pnpm install --frozen-lockfile
-      - uses: krystxf/storydiff@main # unreleased: the HTML report viewer, for testing only
+        if: github.event_name == 'pull_request' # a review needs nothing of the app
+      - uses: krystxf/storydiff@main # unreleased: reviews in the HTML report
         with:
           attachment-token: ${{ secrets.STORYDIFF_ATTACHMENT_TOKEN }}
           # Builds apps/web's Storybook. A base commit from before the monorepo (flat layout) is

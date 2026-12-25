@@ -54,16 +54,18 @@ Images are uploaded as native GitHub attachments and embedded in the report comm
 
 ## Approving changes
 
-Repository owners, members and collaborators can comment:
+**Web:** open the HTML report that the comment links to, approve or reject the stories there, and post the comment it makes.
+
+**Native apps:** people with write access can comment:
 
 ```text
-approve changes UI/Button
+approve changes Components/HintRow
 ```
 
 That approves every story of a component. To approve a single story:
 
 ```text
-approve changes UI/Button › Default
+approve changes Components/HintRow › Default
 ```
 
-Editing out or deleting an approval revokes it. A native approval covers both platforms and both themes. Fork PR workflows normally lack the secret and the write permissions needed to publish reports.
+Editing out or deleting a review or an approval revokes it. A native approval covers both platforms and both themes. Fork PR workflows normally lack the secret and the write permissions needed to publish reports.
