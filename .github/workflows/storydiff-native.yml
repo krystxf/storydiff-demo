@@ -73,7 +73,7 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile --filter native # skip the web app's dependencies
-      - uses: krystxf/storydiff/actions/react-native@78871315c6b2cd6022b26457207e64121105f803 # main, unreleased
+      - uses: krystxf/storydiff/actions/react-native@36e2780c81273c35d3fc2874c37907ee01a6e048 # storydiff #281, trial 1
         with:
           mode: capture
           platform: ${{ matrix.platform }}
@@ -97,7 +97,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - uses: krystxf/storydiff/actions/react-native@78871315c6b2cd6022b26457207e64121105f803 # main, unreleased
+      - uses: krystxf/storydiff/actions/react-native@36e2780c81273c35d3fc2874c37907ee01a6e048 # storydiff #281, trial 1
         with:
           mode: report
           attachment-token: ${{ secrets.STORYDIFF_ATTACHMENT_TOKEN }}
