@@ -1,5 +1,8 @@
 import type { Preview } from '@storybook/react-native';
+import React from 'react';
 import { StyleSheet } from 'react-native';
+import { addons } from 'storybook/preview-api';
+import { storydiffA11y } from 'storydiff-cli/react-native';
 
 import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
@@ -12,6 +15,7 @@ const preview: Preview = {
         <Story />
       </ThemedView>
     ),
+    storydiffA11y({ React, getChannel: () => addons.getChannel() }),
   ],
   parameters: {
     controls: {

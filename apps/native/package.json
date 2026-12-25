@@ -39,6 +39,7 @@
     "cross-env": "^10.1.0",
     "eslint": "^9.39.4",
     "eslint-config-expo": "~58.0.4",
+    "storydiff-cli": "file:vendor/storydiff-cli-main.tgz",
     "typescript": "~6.0.3"
   },
   "scripts": {
