@@ -7,7 +7,15 @@ on:
     types: [created, edited, deleted]
 
 concurrency:
-  group: storydiff-native-${{ github.event_name }}-${{ github.event.pull_request.number || github.event.issue.number }}
+  # Commits and the approvals of people who belong to the repository wait for each other. Any other
+  # comment gets a group of its own, so it cannot replace a waiting approval.
+  group: >-
+    storydiff-native-${{ (github.event_name == 'pull_request' ||
+    (github.event.comment.user.type != 'Bot' &&
+    contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.comment.author_association) &&
+    (contains(github.event.comment.body, 'approve change') ||
+    contains(github.event.changes.body.from, 'approve change')))) &&
+    (github.event.pull_request.number || github.event.issue.number) || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
@@ -22,7 +30,8 @@ jobs:
     if: >
       github.event_name == 'pull_request' ||
       (github.event.issue.pull_request && github.event.comment.user.type != 'Bot' &&
-       contains(github.event.comment.body, 'approve changes'))
+       (contains(github.event.comment.body, 'approve change') ||
+        contains(github.event.changes.body.from, 'approve change')))
     runs-on: ubuntu-latest
     outputs:
       native: ${{ steps.files.outputs.native }}
@@ -64,7 +73,7 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile --filter native # skip the web app's dependencies
-      - uses: krystxf/storydiff/react-native@v2
+      - uses: krystxf/storydiff/actions/react-native@78871315c6b2cd6022b26457207e64121105f803 # main, unreleased
         with:
           mode: capture
           platform: ${{ matrix.platform }}
@@ -88,7 +97,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - uses: krystxf/storydiff/react-native@v2
+      - uses: krystxf/storydiff/actions/react-native@78871315c6b2cd6022b26457207e64121105f803 # main, unreleased
         with:
           mode: report
           attachment-token: ${{ secrets.STORYDIFF_ATTACHMENT_TOKEN }}
