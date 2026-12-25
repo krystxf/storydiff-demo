@@ -1,0 +1,86 @@
+# Generates StorydiffDemo.xcodeproj. The generated project is committed (CI has no XcodeGen);
+# regenerate it after editing this file:  cd apps/ios && xcodegen
+# Sources are synced folders, so adding or removing a Swift file needs no regeneration.
+name: StorydiffDemo
+
+options:
+  bundleIdPrefix: dev.storydiff
+  deploymentTarget:
+    iOS: "17.0"
+  # Xcode 16 project format (objectVersion 77): opens in Xcode 16 and later.
+  projectFormat: xcode16_0
+  xcodeVersion: "16.0"
+  createIntermediateGroups: true
+
+packages:
+  # The library and the GitHub Action ship together from krystxf/storydiff (ios/).
+  Storydiff:
+    url: https://github.com/krystxf/storydiff
+    from: "2.5.0"
+
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    CODE_SIGN_STYLE: Automatic
+    DEVELOPMENT_TEAM: ""
+
+targets:
+  StorydiffDemo:
+    type: application
+    platform: iOS
+    sources:
+      - path: StorydiffDemo
+        type: syncedFolder
+    dependencies:
+      - package: Storydiff
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.storydiff.demo
+        # Simulator builds sign ad hoc ("Sign to Run Locally"): no team or certificate needed.
+        "CODE_SIGN_IDENTITY[sdk=iphonesimulator*]": "-"
+        PRODUCT_NAME: StorydiffDemo
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        TARGETED_DEVICE_FAMILY: "1"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: Storydiff
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
+
+  # Hosted by the app, so stories render in the app's window scene. It imports Storydiff
+  # through the app (BUNDLE_LOADER). Linking the package here as well also works: Xcode then
+  # builds it as one framework that both share.
+  StorydiffDemoTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: StorydiffDemoTests
+        type: syncedFolder
+    dependencies:
+      - target: StorydiffDemo
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.storydiff.demo.tests
+        "CODE_SIGN_IDENTITY[sdk=iphonesimulator*]": "-"
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/StorydiffDemo.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/StorydiffDemo"
+        BUNDLE_LOADER: "$(TEST_HOST)"
+
+schemes:
+  StorydiffDemo:
+    build:
+      targets:
+        StorydiffDemo: all
+        StorydiffDemoTests: [test]
+    run:
+      config: Debug
+    test:
+      config: Debug
+      gatherCoverageData: false
+      targets:
+        - name: StorydiffDemoTests
+          parallelizable: false
+    archive:
+      config: Release
