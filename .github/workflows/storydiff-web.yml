@@ -70,7 +70,7 @@ jobs:
           cache: ${{ github.event_name == 'pull_request' && 'pnpm' || '' }}
       - run: pnpm install --frozen-lockfile
         if: github.event_name == 'pull_request' # a review needs nothing of the app
-      - uses: krystxf/storydiff@78871315c6b2cd6022b26457207e64121105f803 # main, unreleased: reviews in the HTML report
+      - uses: krystxf/storydiff@main # unreleased: reviews in the HTML report
         with:
           attachment-token: ${{ secrets.STORYDIFF_ATTACHMENT_TOKEN }}
           # Builds apps/web's Storybook. A base commit from before the monorepo (flat layout) is
