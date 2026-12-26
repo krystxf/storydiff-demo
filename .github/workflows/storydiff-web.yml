@@ -1,92 +1,54 @@
-name: Storydiff (web)
-
-on:
-  pull_request:
-    types: [opened, synchronize, reopened]
-  issue_comment:
-    types: [created, edited, deleted]
-
+# Case: all-skipped (krystxf/storydiff#413). This branch is never merged.
+name: Storydiff
+on: pull_request
+permissions: {}
 concurrency:
-  # Commits and the reviews of people who belong to the repository wait for each other. Any other
-  # comment gets a group of its own, so it cannot replace a waiting review.
-  group: >-
-    storydiff-web-${{ (github.event_name == 'pull_request' ||
-    (github.event.comment.user.type != 'Bot' &&
-    contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.comment.author_association) &&
-    (contains(github.event.comment.body, 'storydiff-review:') ||
-    contains(github.event.changes.body.from, 'storydiff-review:')))) &&
-    (github.event.pull_request.number || github.event.issue.number) || github.run_id }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
-
-permissions:
-  contents: read # build head and base commits
-  actions: read # retrieve reports for approval checks
-  pull-requests: read # list the PR's changed files
-  statuses: write # set the blocking `storydiff` commit status
-
+  group: storydiff-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
 jobs:
-  # Runs Storydiff only when the PR touches the web app or the workspace setup.
-  changes:
-    if: >
-      github.event_name == 'pull_request' ||
-      (github.event.issue.pull_request && github.event.comment.user.type != 'Bot' &&
-       (contains(github.event.comment.body, 'storydiff-review:') ||
-        contains(github.event.changes.body.from, 'storydiff-review:')))
+  web:
+    if: false
     runs-on: ubuntu-latest
-    outputs:
-      web: ${{ steps.files.outputs.web }}
+    timeout-minutes: 30
+    permissions: { contents: read }
     steps:
-      - id: files
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PR: ${{ github.event.pull_request.number || github.event.issue.number }}
-        run: |
-          files="$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR/files" --jq '.[].filename')"
-          if grep -qE '^(apps/web/|package\.json$|pnpm-lock\.yaml$|pnpm-workspace\.yaml$|turbo\.json$|\.github/workflows/storydiff-web\.yml$)' <<<"$files"; then
-            echo "web=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "web=false" >> "$GITHUB_OUTPUT"
-          fi
-
-  screenshots:
-    name: web screenshots
-    needs: changes
-    if: needs.changes.outputs.web == 'true'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      actions: read
-      pull-requests: write # upsert the sticky comment
-      statuses: write
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
+      - uses: actions/checkout@v7
+        with: { fetch-depth: 0, persist-credentials: false }
       - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-          # Only where the packages are installed: a review has none to cache, which would fail its run.
-          cache: ${{ github.event_name == 'pull_request' && 'pnpm' || '' }}
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: pnpm }
       - run: pnpm install --frozen-lockfile
-        if: github.event_name == 'pull_request' # a review needs nothing of the app
-      - uses: krystxf/storydiff@main # unreleased: reviews in the HTML report
+      - uses: krystxf/storydiff@feat/several-jobs-one-report
         with:
-          args: >- # options of the storydiff CLI
-            --build-command "pnpm turbo run build-storybook --filter=web"
-            --static-dir apps/web/storybook-static
-            --base-install "pnpm install --frozen-lockfile"
-
-  # The web app is unchanged: pass the status so a required `storydiff` check doesn't wait forever.
-  unchanged:
-    name: web unchanged
-    needs: changes
-    if: needs.changes.outputs.web == 'false' && github.event_name == 'pull_request'
+          mode: capture
+          working-directory: apps/web
+          args: --build-command "pnpm build-storybook" --base-install "pnpm install --frozen-lockfile"
+  app:
+    if: false
     runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions: { contents: read }
     steps:
-      - env:
-          GH_TOKEN: ${{ github.token }}
-          SHA: ${{ github.event.pull_request.head.sha }}
-        run: >
-          gh api "repos/$GITHUB_REPOSITORY/statuses/$SHA"
-          -f state=success -f context=storydiff -f description="No changes in apps/web"
+      - uses: actions/checkout@v7
+        with: { fetch-depth: 0, persist-credentials: false }
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - uses: krystxf/storydiff@feat/several-jobs-one-report
+        with:
+          mode: capture
+          working-directory: apps/web
+          args: --build-command "pnpm build-storybook" --base-install "pnpm install --frozen-lockfile"
+  storydiff:
+    needs: [web, app]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    permissions: { contents: read, actions: read, pull-requests: write, statuses: write }
+    steps:
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - uses: krystxf/storydiff@feat/several-jobs-one-report
+        with:
+          mode: report
+          needs: ${{ toJSON(needs) }}
