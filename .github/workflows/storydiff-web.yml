@@ -1,4 +1,4 @@
-# Case: all-skipped (krystxf/storydiff#413). This branch is never merged.
+# Case: no-needs-input (krystxf/storydiff#413). This branch is never merged.
 name: Storydiff
 on: pull_request
 permissions: {}
@@ -23,25 +23,8 @@ jobs:
           mode: capture
           working-directory: apps/web
           args: --build-command "pnpm build-storybook" --base-install "pnpm install --frozen-lockfile"
-  app:
-    if: false
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    permissions: { contents: read }
-    steps:
-      - uses: actions/checkout@v7
-        with: { fetch-depth: 0, persist-credentials: false }
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v7
-        with: { node-version: 24, cache: pnpm }
-      - run: pnpm install --frozen-lockfile
-      - uses: krystxf/storydiff@feat/several-jobs-one-report
-        with:
-          mode: capture
-          working-directory: apps/web
-          args: --build-command "pnpm build-storybook" --base-install "pnpm install --frozen-lockfile"
   storydiff:
-    needs: [web, app]
+    needs: [web]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     permissions: { contents: read, actions: read, pull-requests: write, statuses: write }
@@ -51,4 +34,3 @@ jobs:
       - uses: krystxf/storydiff@feat/several-jobs-one-report
         with:
           mode: report
-          needs: ${{ toJSON(needs) }}
