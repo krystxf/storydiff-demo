@@ -72,15 +72,10 @@ jobs:
         if: github.event_name == 'pull_request' # a review needs nothing of the app
       - uses: krystxf/storydiff@main # unreleased: reviews in the HTML report
         with:
-          attachment-token: ${{ secrets.STORYDIFF_ATTACHMENT_TOKEN }}
-          # Builds apps/web's Storybook. A base commit from before the monorepo (flat layout) is
-          # installed and built the old way into the same folder, so the first monorepo PR still
-          # compares against it.
-          build-command: >-
-            if [ -f turbo.json ]; then pnpm turbo run build-storybook --filter=web;
-            else pnpm install --frozen-lockfile --config.confirmModulesPurge=false && pnpm build-storybook --output-dir apps/web/storybook-static; fi
-          static-dir: apps/web/storybook-static
-          ignore-story-names: "All Variants"
+          args: >- # options of the storydiff CLI
+            --build-command "pnpm turbo run build-storybook --filter=web"
+            --static-dir apps/web/storybook-static
+            --base-install "pnpm install --frozen-lockfile"
 
   # The web app is unchanged: pass the status so a required `storydiff` check doesn't wait forever.
   unchanged:
