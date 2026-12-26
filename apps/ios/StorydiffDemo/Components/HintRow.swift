@@ -17,7 +17,7 @@ struct HintRow<Hint: View>: View {
             ThemedView(type: .backgroundSelected, cornerRadius: Spacing.two) {
                 hint
                     .padding(.vertical, Spacing.half)
-                    .padding(.horizontal, Spacing.two)
+                    .padding(.horizontal, Spacing.three)
             }
         }
     }
