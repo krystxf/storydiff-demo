@@ -1,0 +1,54 @@
+# storydiff's refactor/native-in-cli: web, Compose and React Native in one report. This branch is never merged.
+name: Try one package
+
+on: pull_request
+
+permissions:
+  contents: read
+
+jobs:
+  capture:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: web
+            folder: apps/web
+          - platform: react-native
+            folder: apps/native
+          - platform: android
+            folder: apps/android
+            args: --test dev.storydiff.demo.StorydiffTest
+    name: ${{ matrix.platform }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+        with: { fetch-depth: 0, persist-credentials: false }
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: pnpm }
+      - if: matrix.platform == 'android'
+        uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: 17 }
+      - if: matrix.platform != 'android'
+        run: pnpm install --frozen-lockfile
+      - uses: krystxf/storydiff@refactor/native-in-cli
+        with:
+          mode: capture
+          platform: ${{ matrix.platform }}
+          working-directory: ${{ matrix.folder }}
+          args: ${{ matrix.platform != 'android' && '--base-install "pnpm install --frozen-lockfile"' || '' }} ${{ matrix.args }}
+
+  storydiff:
+    needs: [capture]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    permissions: { contents: read, actions: read, pull-requests: write, statuses: write }
+    steps:
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - uses: krystxf/storydiff@refactor/native-in-cli
+        with:
+          mode: report
+          needs: ${{ toJSON(needs) }}
