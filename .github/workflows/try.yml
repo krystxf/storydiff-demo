@@ -14,6 +14,7 @@ jobs:
         include:
           - platform: web
             folder: apps/web
+            args: --build-command "pnpm build-storybook"
           - platform: react-native
             folder: apps/native
           - platform: android
