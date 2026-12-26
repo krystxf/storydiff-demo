@@ -48,6 +48,8 @@ jobs:
     permissions:
       contents: read
     steps:
+      - name: Fail in the first and the third attempt
+        run: '[ "${{ github.run_attempt }}" != 1 ] && [ "${{ github.run_attempt }}" != 3 ]'
       - uses: actions/checkout@v7
         with: { fetch-depth: 0, persist-credentials: false }
       - uses: actions/setup-node@v7
