@@ -1,77 +1,48 @@
-# A trial of krystxf/storydiff's root action for every platform. This branch is never merged.
+# How often does the status bar of a fresh emulator not start? This branch is never merged.
 name: Try one action
 
 on: pull_request
 
 concurrency:
-  group: try-one-action-${{ github.event.pull_request.number }}
+  group: try-one-action-probe-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 
 permissions:
   contents: read
-  actions: read
-  pull-requests: write
-  statuses: write
 
 jobs:
-  ios:
-    runs-on: xcode-27
-    timeout-minutes: 90
-    steps:
-      - uses: actions/checkout@v7
-        with: { fetch-depth: 0, persist-credentials: false }
-      - uses: actions/setup-node@v7
-        with: { node-version: 24 }
-      - uses: krystxf/storydiff@feat/native-through-cli
-        with:
-          platform: ios
-          working-directory: apps/ios
-          args: --test StorydiffDemoTests/StorydiffTests --device "iPhone 17"
-      - uses: actions/upload-artifact@v7
-        if: always()
-        with:
-          name: all-${{ github.job }}
-          path: |
-            .storydiff
-            !.storydiff/DerivedData
-          include-hidden-files: true
-
-  react-native-ios:
-    runs-on: macos-15-intel
-    timeout-minutes: 90
-    steps:
-      - uses: actions/checkout@v7
-        with: { fetch-depth: 0, persist-credentials: false }
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v7
-        with: { node-version: 24, cache: pnpm }
-      - run: pnpm install --frozen-lockfile
-      - uses: krystxf/storydiff@feat/native-through-cli
-        with:
-          platform: react-native
-          working-directory: apps/native
-          args: --base-install "pnpm install --frozen-lockfile"
-      - uses: actions/upload-artifact@v7
-        if: always()
-        with:
-          name: all-${{ github.job }}
-          path: |
-            .storydiff
-            !.storydiff/DerivedData
-          include-hidden-files: true
-
-  android-fails: # a test class that does not exist: are the logs there?
+  probe:
+    name: probe ${{ matrix.api }} (${{ matrix.n }})
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        api: [35, 34]
+        n: [1, 2, 3, 4, 5, 6, 7, 8]
     steps:
       - uses: actions/checkout@v7
-        with: { fetch-depth: 0, persist-credentials: false }
+        with: { persist-credentials: false }
+      - uses: actions/checkout@v7
+        with: { repository: krystxf/storydiff, ref: feat/native-through-cli, path: storydiff, persist-credentials: false }
       - uses: actions/setup-node@v7
         with: { node-version: 24 }
-      - uses: actions/setup-java@v6
-        with: { distribution: temurin, java-version: 17 }
-      - uses: krystxf/storydiff@feat/native-through-cli
+      - run: |
+          cd storydiff/packages
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 bash native-core/scripts/install.sh --prod --filter storydiff-cli --filter @storydiff/native-core --filter storydiff-monorepo
+          cp ../../probe/pin.ts cli/src/
+          sudo chmod 666 /dev/kvm
+      - uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
         with:
-          platform: android
-          working-directory: apps/android
-          args: --test dev.storydiff.demo.Missing
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          avd-name: Pixel_7
+          script: bash probe/pin.sh
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: probe-${{ matrix.api }}-${{ matrix.n }}
+          path: out
