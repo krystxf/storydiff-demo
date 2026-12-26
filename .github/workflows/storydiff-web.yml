@@ -1,4 +1,4 @@
-# Case: no-needs-input (krystxf/storydiff#413). This branch is never merged.
+# Case: wrong-mode (krystxf/storydiff#413). This branch is never merged.
 name: Storydiff
 on: pull_request
 permissions: {}
@@ -33,4 +33,5 @@ jobs:
         with: { node-version: 24 }
       - uses: krystxf/storydiff@feat/several-jobs-one-report
         with:
-          mode: report
+          mode: merge
+          needs: ${{ toJSON(needs) }}
