@@ -1,4 +1,4 @@
-# Case: wrong-mode (krystxf/storydiff#413). This branch is never merged.
+# Case: no-mode-read (krystxf/storydiff#413). This branch is never merged.
 name: Storydiff
 on: pull_request
 permissions: {}
@@ -7,7 +7,6 @@ concurrency:
   cancel-in-progress: true
 jobs:
   web:
-    if: false
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions: { contents: read }
@@ -20,7 +19,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - uses: krystxf/storydiff@feat/several-jobs-one-report
         with:
-          mode: capture
+          platform: web
           working-directory: apps/web
           args: --build-command "pnpm build-storybook" --base-install "pnpm install --frozen-lockfile"
   storydiff:
@@ -33,5 +32,5 @@ jobs:
         with: { node-version: 24 }
       - uses: krystxf/storydiff@feat/several-jobs-one-report
         with:
-          mode: merge
+          mode: report
           needs: ${{ toJSON(needs) }}
