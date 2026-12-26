@@ -13,7 +13,7 @@ runMain(
       const ready = yield* prepareEmulator('Pixel_7', undefined, console.log);
       console.log(`prepared after ${Date.now() - started} ms`);
       yield* ready.pin;
-      console.log(`PINNED after ${Date.now() - started} ms, allowed=${String(execSync('adb shell settings get global sysui_demo_allowed')).trim()}`);
+      console.log(`PINNED after ${Date.now() - started} ms, allowed=${String(execSync('adb shell settings get global sysui_demo_allowed')).trim()} tries=${String(execSync('adb shell settings get global probe_tries')).trim()}`);
       execSync('mkdir -p "$GITHUB_WORKSPACE/out"; adb exec-out screencap -p > "$GITHUB_WORKSPACE/out/pinned.png"', { shell: '/bin/bash' });
     }),
   ),

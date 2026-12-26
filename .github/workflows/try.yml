@@ -3,10 +3,6 @@ name: Try demo mode
 
 on: pull_request
 
-concurrency:
-  group: try-demo-mode-${{ github.event.pull_request.number }}
-  cancel-in-progress: true
-
 permissions:
   contents: read
 
@@ -19,19 +15,10 @@ jobs:
       fail-fast: false
       max-parallel: 16
       matrix:
-        # "same" writes 1 on each try, "new" is the branch as it is.
-        write: [new]
+        # "same" writes 1 on each try, "new" is the branch as it is. Both count the tries.
+        write: [same]
         api: [35]
-        n: [1, 2, 3, 4, 5, 6, 7, 8]
-        include:
-          - { write: same, api: 35, n: 1 }
-          - { write: same, api: 35, n: 2 }
-          - { write: same, api: 35, n: 3 }
-          - { write: same, api: 35, n: 4 }
-          - { write: new, api: 36, n: 1 }
-          - { write: new, api: 36, n: 2 }
-          - { write: new, api: 34, n: 1 }
-          - { write: new, api: 31, n: 1 }
+        n: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
     steps:
       - uses: actions/checkout@v7
         with: { persist-credentials: false }
@@ -44,6 +31,7 @@ jobs:
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 bash native-core/scripts/install.sh --prod --filter storydiff-cli --filter @storydiff/native-core --filter storydiff-monorepo
           cp ../../probe/pin.ts cli/src/
           if [ "${{ matrix.write }}" = same ]; then sed -i 's/\$((n += 1))/1/' native-core/scripts/android.ts; fi
+          sed -i 's/do settings put global sysui_demo_allowed/do settings put global probe_tries $((m += 1)); settings put global sysui_demo_allowed/' native-core/scripts/android.ts
           git diff --stat; grep -n 'until \$' native-core/scripts/android.ts
           sudo chmod 666 /dev/kvm
       - uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
