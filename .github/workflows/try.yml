@@ -28,7 +28,7 @@ jobs:
         with: { fetch-depth: 0, persist-credentials: false }
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v7
-        with: { node-version: 24, cache: pnpm }
+        with: { node-version: 24, cache: "${{ matrix.platform != 'android' && 'pnpm' || '' }}" }
       - if: matrix.platform == 'android'
         uses: actions/setup-java@v6
         with: { distribution: temurin, java-version: 17 }
