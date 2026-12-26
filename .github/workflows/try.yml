@@ -7,41 +7,6 @@ permissions:
   contents: read
 
 jobs:
-  probe:
-    name: probe ${{ matrix.api }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
-    strategy:
-      fail-fast: false
-      matrix:
-        api: [31, 34, 35, 36]
-    steps:
-      - uses: actions/checkout@v7
-        with: { persist-credentials: false }
-      - uses: actions/checkout@v7
-        with: { repository: krystxf/storydiff, ref: fix/hide-gesture-bar, path: storydiff, persist-credentials: false }
-      - uses: actions/setup-node@v7
-        with: { node-version: 24 }
-      - run: |
-          cd storydiff/packages
-          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 bash native-core/scripts/install.sh --prod --filter storydiff-cli --filter @storydiff/native-core --filter storydiff-monorepo
-          cp ../../probe/bar.ts cli/src/bar.ts
-          git log -1 --format=%H
-          sudo chmod 666 /dev/kvm
-      - uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
-        with:
-          api-level: ${{ matrix.api }}
-          target: google_apis
-          arch: x86_64
-          profile: pixel_7
-          avd-name: Pixel_7
-          script: cd storydiff/packages/cli/src && node --disable-warning=ExperimentalWarning bar.ts
-      - uses: actions/upload-artifact@v7
-        if: always()
-        with:
-          name: probe-${{ matrix.api }}
-          path: out
-
   stories:
     name: stories ${{ matrix.name }}
     runs-on: ubuntu-latest
@@ -50,9 +15,14 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: before, ref: fix/hide-signal-icons }
-          - { name: after-1, ref: fix/hide-gesture-bar }
-          - { name: after-2, ref: fix/hide-gesture-bar }
+          - { name: before-34-1, ref: fix/hide-signal-icons, api: 34 }
+          - { name: before-34-2, ref: fix/hide-signal-icons, api: 34 }
+          - { name: after-34-1, ref: fix/hide-gesture-bar, api: 34 }
+          - { name: after-34-2, ref: fix/hide-gesture-bar, api: 34 }
+          - { name: after-34-3, ref: fix/hide-gesture-bar, api: 34 }
+          - { name: before-36-1, ref: fix/hide-signal-icons, api: 36 }
+          - { name: after-36-1, ref: fix/hide-gesture-bar, api: 36 }
+          - { name: after-36-2, ref: fix/hide-gesture-bar, api: 36 }
     steps:
       - uses: actions/checkout@v7
         with: { fetch-depth: 0, persist-credentials: false }
@@ -76,12 +46,12 @@ jobs:
           STORYDIFF_WORKING_DIRECTORY: apps/native
           STORYDIFF_BASE_SHA: ${{ github.event.pull_request.base.sha }}
         with:
-          api-level: 34
+          api-level: ${{ matrix.api }}
           target: google_apis
           arch: x86_64
           profile: pixel_7
-          avd-name: Pixel_7_API_34
-          script: bash ../storydiff/packages/cli/src/capture.sh
+          avd-name: Pixel_7
+          script: bash "${{ github.workspace }}/../storydiff/packages/cli/src/capture.sh"
       - uses: actions/upload-artifact@v7
         if: always()
         with:
