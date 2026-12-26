@@ -1,0 +1,126 @@
+name: Storydiff
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+  issue_comment:
+    types: [created, edited, deleted]
+
+permissions: {} # none by default: each job lists what it needs
+
+concurrency:
+  # Commits and the reviews of people who belong to the repository wait for each other. Any other
+  # comment gets a group of its own, so it cannot replace a waiting review.
+  group: >-
+    storydiff-${{ (github.event_name == 'pull_request' ||
+    (github.event.comment.user.type != 'Bot' &&
+    contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.comment.author_association) &&
+    (contains(github.event.comment.body, 'storydiff-review:') ||
+    contains(github.event.changes.body.from, 'storydiff-review:')))) &&
+    (github.event.pull_request.number || github.event.issue.number) || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  # Which apps to capture: those that the pull request touches, as a Mac can take long to get.
+  changes:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: read # list the changed files
+    outputs:
+      captures: ${{ steps.files.outputs.captures }}
+    steps:
+      - id: files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          CAPTURES: |
+            [
+              {
+                "app": "web", "platform": "web", "runner": "ubuntu-latest", "pnpm": true,
+                "args": "--build-command 'pnpm build-storybook' --base-install 'pnpm install --frozen-lockfile --filter web'"
+              },
+              {
+                "app": "native", "platform": "react-native", "runner": "macos-15-intel", "pnpm": true,
+                "args": "--base-install 'pnpm install --frozen-lockfile --filter native'"
+              },
+              {
+                "app": "native", "platform": "react-native", "runner": "ubuntu-latest", "pnpm": true,
+                "args": "--base-install 'pnpm install --frozen-lockfile --filter native'"
+              },
+              {
+                "app": "ios", "platform": "ios", "runner": "xcode-27",
+                "args": "--test StorydiffDemoTests/StorydiffTests --device 'iPhone 17'"
+              },
+              {
+                "app": "android", "platform": "android", "runner": "ubuntu-latest",
+                "args": "--test dev.storydiff.demo.StorydiffTest"
+              }
+            ]
+        # A change of this file captures every app, one of the workspace setup those that pnpm installs.
+        run: |
+          captures="$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR/files" --jq '.[].filename' |
+            jq -Rnc --argjson captures "$CAPTURES" '[inputs] as $files | [$captures[] |
+              "^(apps/\(.app)/|\\.github/workflows/storydiff\\.yml$\(if .pnpm then "|package\\.json$|pnpm-|turbo\\.json$" else "" end))" as $paths |
+              select(any($files[]; test($paths)))]')"
+          echo "captures=$captures" | tee -a "$GITHUB_OUTPUT"
+
+  capture:
+    needs: changes
+    if: needs.changes.outputs.captures != '[]'
+    strategy:
+      fail-fast: false # when one platform fails, the others go on
+      matrix:
+        include: ${{ fromJSON(needs.changes.outputs.captures) }}
+    name: ${{ matrix.platform }} on ${{ matrix.runner }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 90
+    permissions:
+      contents: read # and no more: this job runs the code of the pull request
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # needed to capture the base commit
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        if: matrix.pnpm
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: ${{ matrix.pnpm && 'pnpm' || '' }}
+      - run: pnpm install --frozen-lockfile --filter ${{ matrix.app }}
+        if: matrix.pnpm
+      - uses: actions/setup-java@v6
+        if: matrix.platform == 'android'
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: krystxf/storydiff@main # until its next release
+        with:
+          mode: capture
+          platform: ${{ matrix.platform }}
+          working-directory: apps/${{ matrix.app }}
+          args: ${{ matrix.args }}
+
+  # One report, comment and status for every app. A review runs only this job.
+  storydiff:
+    needs: [changes, capture]
+    if: >
+      !cancelled() && (github.event_name == 'pull_request' ||
+      (github.event.issue.pull_request && github.event.comment.user.type != 'Bot' &&
+       (contains(github.event.comment.body, 'storydiff-review:') ||
+        contains(github.event.changes.body.from, 'storydiff-review:'))))
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read # read CODEOWNERS
+      actions: read # retrieve the report that a review is about
+      pull-requests: write # upsert the sticky comment
+      statuses: write # set the blocking `storydiff` commit status
+    steps:
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - uses: krystxf/storydiff@main # until its next release
+        with:
+          mode: report
+          needs: ${{ toJSON(needs) }}
