@@ -14,7 +14,53 @@ permissions:
   statuses: write
 
 jobs:
-  android:
+  ios:
+    runs-on: xcode-27
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+        with: { fetch-depth: 0, persist-credentials: false }
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - uses: krystxf/storydiff@feat/native-through-cli
+        with:
+          platform: ios
+          working-directory: apps/ios
+          args: --test StorydiffDemoTests/StorydiffTests --device "iPhone 17"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: all-${{ github.job }}
+          path: |
+            .storydiff
+            !.storydiff/DerivedData
+          include-hidden-files: true
+
+  react-native-ios:
+    runs-on: macos-15-intel
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+        with: { fetch-depth: 0, persist-credentials: false }
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - uses: krystxf/storydiff@feat/native-through-cli
+        with:
+          platform: react-native
+          working-directory: apps/native
+          args: --base-install "pnpm install --frozen-lockfile"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: all-${{ github.job }}
+          path: |
+            .storydiff
+            !.storydiff/DerivedData
+          include-hidden-files: true
+
+  android-fails: # a test class that does not exist: are the logs there?
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -25,61 +71,7 @@ jobs:
       - uses: actions/setup-java@v6
         with: { distribution: temurin, java-version: 17 }
       - uses: krystxf/storydiff@feat/native-through-cli
-        env:
-          STORYDIFF_GRADLE_ARGS: --profile # does the environment of the step get to the build?
         with:
           platform: android
           working-directory: apps/android
-          args: --test dev.storydiff.demo.StorydiffTest
-      - uses: actions/upload-artifact@v7
-        if: always()
-        with:
-          name: all-${{ github.job }}
-          path: .storydiff
-          include-hidden-files: true
-
-  react-native-android:
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
-    steps:
-      - uses: actions/checkout@v7
-        with: { fetch-depth: 0, persist-credentials: false }
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v7
-        with: { node-version: 24, cache: pnpm }
-      - run: pnpm install --frozen-lockfile --filter native
-      - uses: krystxf/storydiff@feat/native-through-cli
-        with:
-          platform: react-native
-          working-directory: apps/native
-          args: --base-install "pnpm install --frozen-lockfile"
-      - uses: actions/upload-artifact@v7
-        if: always()
-        with:
-          name: all-${{ github.job }}
-          path: .storydiff
-          include-hidden-files: true
-
-  web:
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v7
-        with: { fetch-depth: 0, persist-credentials: false }
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v7
-        with: { node-version: 24, cache: pnpm }
-      - run: pnpm install --frozen-lockfile
-      - uses: krystxf/storydiff@feat/native-through-cli
-        with:
-          working-directory: apps/web
-          args: >-
-            --build-command "pnpm build-storybook"
-            --base-install "pnpm install --frozen-lockfile"
-            --ignore-story-names "All Variants"
-      - uses: actions/upload-artifact@v7
-        if: always()
-        with:
-          name: all-${{ github.job }}
-          path: .storydiff
-          include-hidden-files: true
+          args: --test dev.storydiff.demo.Missing
