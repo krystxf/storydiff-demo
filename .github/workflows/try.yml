@@ -13,20 +13,19 @@ jobs:
     timeout-minutes: 20
     strategy:
       fail-fast: false
-      max-parallel: 10
+      max-parallel: 8
       matrix:
-        # Is the status bar as calm after the pin as on main? "twice" asks for demo mode once more before the clock.
+        # Both write 1 before the loop, as main does, where a status bar that starts misses it. Then "same"
+        # writes 1 again on each try, and "new" another value.
         include:
-          - { write: main, api: 36, n: 1 }
-          - { write: main, api: 36, n: 2 }
-          - { write: main, api: 36, n: 3 }
-          - { write: new, api: 36, n: 1 }
-          - { write: new, api: 36, n: 2 }
-          - { write: new, api: 36, n: 3 }
+          - { write: same, api: 35, n: 1 }
+          - { write: same, api: 35, n: 2 }
+          - { write: same, api: 35, n: 3 }
+          - { write: same, api: 35, n: 4 }
+          - { write: same, api: 35, n: 5 }
           - { write: new, api: 35, n: 1 }
           - { write: new, api: 35, n: 2 }
-          - { write: twice, api: 35, n: 1 }
-          - { write: twice, api: 35, n: 2 }
+          - { write: new, api: 35, n: 3 }
     steps:
       - uses: actions/checkout@v7
         with: { persist-credentials: false }
@@ -38,8 +37,10 @@ jobs:
           cd storydiff/packages
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 bash native-core/scripts/install.sh --prod --filter storydiff-cli --filter @storydiff/native-core --filter storydiff-monorepo
           cp ../../probe/pin.ts cli/src/
-          if [ "${{ matrix.write }}" = twice ]; then sed -i "s/^  yield\* shell(demo('clock/  yield* shell(demo('enter'));\n&/" native-core/scripts/android.ts; fi
-          git diff --stat; grep -n "demo('" native-core/scripts/android.ts
+          sed -i 's/`until \${DEMO_MODE}/`settings put global sysui_demo_allowed 1; until ${DEMO_MODE}/; s/n += 1/n = ${n:-1} + 1/' native-core/scripts/android.ts
+          sed -i 's/\${n:-1}/\\${n:-1}/; s/do settings put global sysui_demo_allowed/do settings put global probe_tries $((m += 1)); settings put global sysui_demo_allowed/' native-core/scripts/android.ts
+          if [ "${{ matrix.write }}" = same ]; then sed -i 's/\$((n = [^)]*))/1/' native-core/scripts/android.ts; fi
+          git diff --stat; grep -n 'until \$' native-core/scripts/android.ts
           sudo chmod 666 /dev/kvm
       - uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
         with:
