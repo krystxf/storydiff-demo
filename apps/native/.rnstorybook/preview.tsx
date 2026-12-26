@@ -1,4 +1,5 @@
 import type { Preview } from '@storybook/react-native';
+import { StatusBar } from 'expo-status-bar';
 import { StyleSheet } from 'react-native';
 
 import { ThemedView } from '@/components/themed-view';
@@ -9,6 +10,7 @@ const preview: Preview = {
     // Render every story on the app's themed background so light/dark mode match the app.
     (Story) => (
       <ThemedView style={styles.container}>
+        <StatusBar style="dark" />
         <Story />
       </ThemedView>
     ),

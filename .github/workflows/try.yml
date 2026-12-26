@@ -15,14 +15,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: before-34-1, ref: fix/hide-signal-icons, api: 34 }
-          - { name: before-34-2, ref: fix/hide-signal-icons, api: 34 }
-          - { name: after-34-1, ref: fix/hide-gesture-bar, api: 34 }
-          - { name: after-34-2, ref: fix/hide-gesture-bar, api: 34 }
-          - { name: after-34-3, ref: fix/hide-gesture-bar, api: 34 }
-          - { name: before-36-1, ref: fix/hide-signal-icons, api: 36 }
-          - { name: after-36-1, ref: fix/hide-gesture-bar, api: 36 }
-          - { name: after-36-2, ref: fix/hide-gesture-bar, api: 36 }
+          - { name: icons-34-1, ref: fix/hide-gesture-bar, api: 34 }
+          - { name: icons-34-2, ref: fix/hide-gesture-bar, api: 34 }
+          - { name: icons-34-3, ref: fix/hide-gesture-bar, api: 34 }
+          - { name: icons-36-1, ref: fix/hide-gesture-bar, api: 36 }
+          - { name: icons-36-2, ref: fix/hide-gesture-bar, api: 36 }
+          - { name: icons-36-3, ref: fix/hide-gesture-bar, api: 36 }
     steps:
       - uses: actions/checkout@v7
         with: { fetch-depth: 0, persist-credentials: false }
