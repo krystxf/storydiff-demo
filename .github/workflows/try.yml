@@ -1,0 +1,38 @@
+# Where the SwiftUI capture hangs on GitHub. This branch is never merged.
+name: Try iOS
+
+on: pull_request
+
+permissions:
+  contents: read
+
+jobs:
+  ios:
+    strategy:
+      fail-fast: false
+      matrix:
+        xcode: [default, '27.2']
+    name: ios, Xcode ${{ matrix.xcode }}
+    runs-on: xcode-27
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+        with: { fetch-depth: 0, persist-credentials: false }
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - if: matrix.xcode != 'default'
+        run: echo "DEVELOPER_DIR=/Applications/Xcode_${{ matrix.xcode }}.app/Contents/Developer" >> "$GITHUB_ENV"
+      - run: |
+          sysctl -n hw.ncpu hw.memsize; xcodebuild -version; xcrun simctl list runtimes; xcrun simctl list devices available | grep -E '^--|iPhone 17'
+          nohup bash -c 'while sleep 30; do date; uptime; ps -Aro pcpu,pmem,etime,comm | head -8; ps -Ao pid,ppid,etime,command | grep -E "xcodebuild|simctl|cli.ts" | grep -v grep | cut -c1-200; tail -c 600 .storydiff/*/*/xcodebuild.log 2>/dev/null; done' > "$RUNNER_TEMP/watch.log" 2>&1 &
+      - uses: krystxf/storydiff@main
+        timeout-minutes: 20
+        with:
+          mode: capture
+          platform: ios
+          working-directory: apps/ios
+          args: --test StorydiffDemoTests/StorydiffTests --device 'iPhone 17'
+      - if: always()
+        run: tail -c 60000 "$RUNNER_TEMP/watch.log"
+      - if: always()
+        run: find .storydiff -name '*.log' -size -4000k -exec sh -c 'echo "== $1"; tail -n 60 "$1" | cut -c1-300' _ {} \;
