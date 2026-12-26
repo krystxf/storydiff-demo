@@ -17,7 +17,7 @@ fun HintRow(modifier: Modifier = Modifier, title: String = "Try editing", hint: 
     Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.two), verticalAlignment = Alignment.Top) {
         ThemedText(title, Modifier.weight(1f), type = TextKind.Small)
         ThemedView(type = ThemeColor.BackgroundSelected, cornerRadius = Spacing.two) {
-            Box(Modifier.padding(vertical = Spacing.half, horizontal = Spacing.two)) {
+            Box(Modifier.padding(vertical = Spacing.half, horizontal = Spacing.three)) {
                 hint()
             }
         }
