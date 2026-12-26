@@ -92,3 +92,7 @@ export const Sizes: Story = {
     </div>
   ),
 };
+
+export const LargeDestructive: Story = {
+  args: { children: "Delete project", variant: "destructive", size: "lg" },
+};
