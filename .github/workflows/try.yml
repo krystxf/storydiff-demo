@@ -1,55 +1,50 @@
-# Does the status bar of a fresh emulator get pinned with storydiff's fix/demo-mode-api-35? This branch is never merged.
-name: Try demo mode
+# The action after the review of storydiff#408. This branch is never merged.
+name: Try the action
 
 on: pull_request
 
 permissions:
   contents: read
+  actions: read
+  pull-requests: write
+  statuses: write
+
+env:
+  PLATFORM: staging # the job's own, which the build of the stories has to get
 
 jobs:
-  probe:
-    name: probe ${{ matrix.write }} ${{ matrix.api }} (${{ matrix.n }})
+  web:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
-    strategy:
-      fail-fast: false
-      max-parallel: 10
-      matrix:
-        # The branch as it is. "old" pins as the React Native action does, which also takes an Android before 12.
-        include:
-          - { write: old, api: 29, n: 1 }
-          - { write: old, api: 30, n: 1 }
-          - { write: old, api: 35, n: 1 }
-          - { write: pin, api: 34, n: 1 }
-          - { write: pin, api: 35, n: 1 }
-          - { write: pin, api: 35, n: 2 }
-          - { write: pin, api: 35, n: 3 }
-          - { write: pin, api: 36, n: 1 }
-          - { write: pin, api: 36, n: 2 }
-          - { write: pin, api: 36, n: 3 }
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
-        with: { persist-credentials: false }
+        with: { fetch-depth: 0, persist-credentials: false }
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - uses: krystxf/storydiff@feat/native-through-cli
+        with:
+          working-directory: apps/web
+          args: --build-command 'echo "the build gets PLATFORM=$PLATFORM" && pnpm build-storybook' --base-install "pnpm install --frozen-lockfile"
+
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps: &android
       - uses: actions/checkout@v7
-        with: { repository: krystxf/storydiff, ref: "${{ matrix.write == 'main' && 'main' || 'fix/demo-mode-api-35' }}", path: storydiff, persist-credentials: false }
+        with: { fetch-depth: 0, persist-credentials: false }
       - uses: actions/setup-node@v7
         with: { node-version: 24 }
-      - run: |
-          cd storydiff/packages
-          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 bash native-core/scripts/install.sh --prod --filter storydiff-cli --filter @storydiff/native-core --filter storydiff-monorepo
-          cp ../../probe/${{ matrix.write }}.ts cli/src/pin.ts
-          git diff --stat; git log -1 --format=%H
-          sudo chmod 666 /dev/kvm
-      - uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: 17 }
+      - uses: krystxf/storydiff@feat/native-through-cli
         with:
-          api-level: ${{ matrix.api }}
-          target: google_apis
-          arch: x86_64
-          profile: pixel_7
-          avd-name: Pixel_7
-          script: bash probe/pin.sh
-      - uses: actions/upload-artifact@v7
-        if: always()
-        with:
-          name: probe-${{ matrix.write }}-${{ matrix.api }}-${{ matrix.n }}
-          path: out
+          platform: android
+          working-directory: apps/android
+          args: --test dev.storydiff.demo.StorydiffTest
+
+  android-out-of-time:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps: *android
