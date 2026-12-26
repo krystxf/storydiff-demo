@@ -1,53 +1,81 @@
-# Case: one-skipped (krystxf/storydiff#413). This branch is never merged.
 name: Storydiff
-on: pull_request
-permissions: {}
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+  issue_comment:
+    types: [created, edited, deleted]
+
+permissions: {} # none by default: the job lists what it needs
+
 concurrency:
-  group: storydiff-${{ github.event.pull_request.number }}
-  cancel-in-progress: true
+  # One run at a time per pull request. A run that joins the group cancels the one waiting in it, so
+  # only commits and the reviews of people who belong to the repository join it. Any other comment gets
+  # a group of its own.
+  group: >-
+    storydiff-${{ (github.event_name == 'pull_request' ||
+    (github.event.comment.user.type != 'Bot' &&
+    contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.comment.author_association) &&
+    (contains(github.event.comment.body, 'storydiff-review:') ||
+    contains(github.event.changes.body.from, 'storydiff-review:')))) &&
+    (github.event.pull_request.number || github.event.issue.number) || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
-  web:
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    permissions: { contents: read }
+  capture:
+    if: github.event_name == 'pull_request' # a review needs only the job below
+    strategy:
+      fail-fast: false # when one platform fails, the others go on
+      matrix:
+        include:
+          - platform: web
+            runner: ubuntu-latest
+            folder: apps/web
+            args: --build-command "pnpm build-storybook"
+          - platform: react-native # on an Android emulator
+            runner: ubuntu-latest
+            folder: apps/native
+    name: ${{ matrix.platform }} on ${{ matrix.runner }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 90
+    permissions:
+      contents: read # and no more: this job runs the code of the pull request
     steps:
       - uses: actions/checkout@v7
-        with: { fetch-depth: 0, persist-credentials: false }
+        with:
+          fetch-depth: 0
+          persist-credentials: false
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v7
-        with: { node-version: 24, cache: pnpm }
+        with:
+          node-version: 24
+          cache: pnpm
       - run: pnpm install --frozen-lockfile
       - uses: krystxf/storydiff@feat/several-jobs-one-report
         with:
           mode: capture
-          working-directory: apps/web
-          args: --build-command "pnpm build-storybook" --base-install "pnpm install --frozen-lockfile"
-  app:
-    if: false
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    permissions: { contents: read }
-    steps:
-      - uses: actions/checkout@v7
-        with: { fetch-depth: 0, persist-credentials: false }
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v7
-        with: { node-version: 24, cache: pnpm }
-      - run: pnpm install --frozen-lockfile
-      - uses: krystxf/storydiff@feat/several-jobs-one-report
-        with:
-          mode: capture
-          working-directory: apps/web
-          args: --build-command "pnpm build-storybook" --base-install "pnpm install --frozen-lockfile"
+          platform: ${{ matrix.platform }}
+          working-directory: ${{ matrix.folder }}
+          args: --base-install "pnpm install --frozen-lockfile" ${{ matrix.args }}
+
   storydiff:
-    needs: [web, app]
-    if: ${{ !cancelled() }}
+    needs: [capture] # every job with `mode: capture`, and the jobs that those need
+    # The condition of the Quickstart, after a capture job that failed or was skipped too.
+    if: >
+      !cancelled() && (github.event_name == 'pull_request' ||
+      (github.event.issue.pull_request && github.event.comment.user.type != 'Bot' &&
+       (contains(github.event.comment.body, 'storydiff-review:') ||
+        contains(github.event.changes.body.from, 'storydiff-review:'))))
     runs-on: ubuntu-latest
-    permissions: { contents: read, actions: read, pull-requests: write, statuses: write }
-    steps:
+    permissions: # as in the Quickstart
+      contents: read
+      actions: read
+      pull-requests: write
+      statuses: write
+    steps: # no checkout: it needs nothing of yours
       - uses: actions/setup-node@v7
-        with: { node-version: 24 }
+        with:
+          node-version: 24
       - uses: krystxf/storydiff@feat/several-jobs-one-report
         with:
           mode: report
-          needs: ${{ toJSON(needs) }}
+          needs: ${{ toJSON(needs) }} # how the capture jobs ended
