@@ -1,0 +1,9 @@
+name: c
+description: A trial.
+runs:
+  using: composite
+  steps:
+    - run: mkdir -p out && date > out/report.json && echo "job=${{ github.job }} index=${{ strategy.job-index }} total=${{ strategy.job-total }} action=${{ github.action }} check=${{ job.check_run_id }}"
+      shell: bash
+    - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with: { name: 'part-${{ github.job }}-${{ strategy.job-index }}-${{ github.run_attempt }}', path: out }
