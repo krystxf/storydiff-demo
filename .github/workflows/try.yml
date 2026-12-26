@@ -1,0 +1,49 @@
+# Is the status bar of a fresh emulator the same in every screenshot with storydiff's fix/hide-signal-icons? This branch is never merged.
+name: Try the status bar
+
+on: pull_request
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    name: probe ${{ matrix.api }} (${{ matrix.n }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { api: 31, n: 1 }
+          - { api: 34, n: 1 }
+          - { api: 35, n: 1 }
+          - { api: 35, n: 2 }
+          - { api: 36, n: 1 }
+          - { api: 36, n: 2 }
+    steps:
+      - uses: actions/checkout@v7
+        with: { persist-credentials: false }
+      - uses: actions/checkout@v7
+        with: { repository: krystxf/storydiff, ref: fix/hide-signal-icons, path: storydiff, persist-credentials: false }
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - run: |
+          cd storydiff/packages
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 bash native-core/scripts/install.sh --prod --filter storydiff-cli --filter @storydiff/native-core --filter storydiff-monorepo
+          cp ../../probe/icons.ts cli/src/icons.ts
+          git log -1 --format=%H
+          sudo chmod 666 /dev/kvm
+      - uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          avd-name: Pixel_7
+          script: cd storydiff/packages/cli/src && node --disable-warning=ExperimentalWarning icons.ts
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: probe-${{ matrix.api }}-${{ matrix.n }}
+          path: out
