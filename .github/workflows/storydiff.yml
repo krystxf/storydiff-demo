@@ -60,9 +60,9 @@ jobs:
         shell: bash # with pipefail: without the list of files, the job fails
         # A change of this file captures every app, one of the workspace setup those that pnpm installs.
         run: |
-          captures="$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR/files" --jq '.[].filename' |
+          captures="$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR/files" --jq '.[] | .filename, .previous_filename // empty' |
             jq -Rnc --argjson captures "$CAPTURES" '[inputs] as $files | [$captures[] |
-              "^(apps/\(.app)/|\\.github/workflows/storydiff\\.yml$\(if .pnpm then "|package\\.json$|pnpm-|turbo\\.json$" else "" end))" as $paths |
+              "^(apps/\(.app)/|\\.github/workflows/storydiff\\.yml$\(if .pnpm then "|package\\.json$|pnpm-|\\.npmrc$" else "" end))" as $paths |
               select(any($files[]; test($paths)))]')"
           echo "captures=$captures" | tee -a "$GITHUB_OUTPUT"
 
