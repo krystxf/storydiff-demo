@@ -21,4 +21,4 @@ Run `pnpm lint` and `pnpm typecheck` before declaring any task done.
 
 ## Visual regression
 
-`.github/workflows/storydiff-web.yml` (krystxf/storydiff, status `storydiff`), `.github/workflows/storydiff-native.yml` (krystxf/storydiff/react-native, status `storydiff-rn`), `.github/workflows/storydiff-ios.yml` (krystxf/storydiff/ios, status `storydiff-ios`) and `.github/workflows/storydiff-android.yml` (krystxf/storydiff/android, status `storydiff-android`) screenshot every story of their app for the PR and its base. Each only runs when the PR touches its app or the workspace setup.
+`.github/workflows/storydiff.yml` (krystxf/storydiff, status `storydiff`) screenshots every story of the apps that a PR touches, for the PR and its base, and makes one report of them.

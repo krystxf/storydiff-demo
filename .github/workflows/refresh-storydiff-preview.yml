@@ -21,13 +21,13 @@ jobs:
       GH_REPO: ${{ github.repository }}
       PR: '31'
     steps:
-      - name: Re-run the web check when Storydiff has changed
+      - name: Re-run the check when Storydiff has changed
         run: |
           read -r state branch < <(gh pr view "$PR" --json state,headRefName --jq '"\(.state) \(.headRefName)"')
           if [ "$state" != "OPEN" ]; then echo "#$PR is $state; nothing to do."; exit 0; fi
 
           latest=$(gh api repos/krystxf/storydiff/commits/main --jq '.commit.committer.date')
-          read -r run status started < <(gh run list --workflow storydiff-web.yml --branch "$branch" --limit 1 \
+          read -r run status started < <(gh run list --workflow storydiff.yml --branch "$branch" --limit 1 \
             --json databaseId,status,startedAt --jq '.[0] | "\(.databaseId) \(.status) \(.startedAt)"')
           echo "Storydiff main: $latest. Last run $run: $status, started $started."
 

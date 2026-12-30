@@ -4,9 +4,7 @@ node_modules/
 # turborepo
 .turbo/
 
-# storydiff working folders
+# storydiff working folder
 /.storydiff/
-/.storydiff-rn/
-/.storydiff-ios/
 
 .DS_Store
