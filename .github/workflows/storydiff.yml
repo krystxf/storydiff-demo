@@ -57,6 +57,7 @@ jobs:
                 "args": "--test dev.storydiff.demo.StorydiffTest"
               }
             ]
+        shell: bash # with pipefail: without the list of files, the job fails
         # A change of this file captures every app, one of the workspace setup those that pnpm installs.
         run: |
           captures="$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR/files" --jq '.[].filename' |
