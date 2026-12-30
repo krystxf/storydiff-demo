@@ -57,3 +57,10 @@ export const Code: Story = {
 export const Secondary: Story = {
   args: { themeColor: 'textSecondary' },
 };
+
+export const Paragraph: Story = {
+  args: {
+    children:
+      'Visual regression tests catch unintended UI changes by comparing screenshots of every story before and after a change, on iOS and Android.',
+  },
+};

@@ -30,6 +30,6 @@ const styles = StyleSheet.create({
   codeSnippet: {
     borderRadius: Spacing.two,
     paddingVertical: Spacing.half,
-    paddingHorizontal: Spacing.two,
+    paddingHorizontal: Spacing.three,
   },
 });
