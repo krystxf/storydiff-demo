@@ -91,7 +91,7 @@ jobs:
           cache: ${{ matrix.pnpm && 'pnpm' || '' }}
       - run: pnpm install --frozen-lockfile --filter ${{ matrix.app }}
         if: matrix.pnpm
-      # With the image's default Xcode the machine froze in every run.
+      # With the image's default Xcode the machine froze in 3 of 4 runs.
       - run: echo "DEVELOPER_DIR=/Applications/Xcode_27.2.app/Contents/Developer" >> "$GITHUB_ENV"
         if: matrix.platform == 'ios'
       - uses: actions/setup-java@v6
