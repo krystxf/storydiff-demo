@@ -34,7 +34,7 @@ enum Colors {
         text: Color(hex: 0x000000),
         background: Color(hex: 0xFFFFFF),
         backgroundElement: Color(hex: 0xF0F0F3),
-        backgroundSelected: Color(hex: 0xE0E1E6),
+        backgroundSelected: Color(hex: 0xD6E4FF),
         textSecondary: Color(hex: 0x60646C)
     )
 
