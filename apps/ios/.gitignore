@@ -2,5 +2,5 @@ xcuserdata/
 DerivedData/
 build/
 # Not pinned: the demo follows the newest 2.x of the Storydiff package, like the workflow's
-# krystxf/storydiff/ios@v2.
+# krystxf/storydiff.
 Package.resolved

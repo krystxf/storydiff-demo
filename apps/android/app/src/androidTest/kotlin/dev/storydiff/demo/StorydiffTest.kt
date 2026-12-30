@@ -5,7 +5,7 @@ import dev.storydiff.StoryCapture
 import org.junit.Rule
 import org.junit.Test
 
-/** Renders every story to PNGs. Run by the krystxf/storydiff/android action. */
+/** Renders every story to PNGs. Run by the storydiff action. */
 class StorydiffTest {
     @get:Rule
     val compose = createComposeRule()
