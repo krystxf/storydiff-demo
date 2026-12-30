@@ -107,7 +107,7 @@ jobs:
           args: ${{ matrix.args }}
 
   # One report, comment and status for every app. A review runs only this job.
-  storydiff:
+  report:
     needs: [changes, capture]
     if: >
       !cancelled() && (github.event_name == 'pull_request' ||
